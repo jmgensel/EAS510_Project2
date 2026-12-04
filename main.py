@@ -12,7 +12,8 @@ import numpy as np
 DATA_FILE = "student_grade_ses_dataset.csv"     # Filepath to csv of raw data
 DATA_SIZE = 1000                                # Total number of records to use, split between training and testing.
 DATA_SIZE_FULL = True                           # Boolean; if true, above value is ignored and full dataset is used.
-TEST_RATIO = 0.80                               # Percentage of records to be put into testing. 0.5 is 50%.
+TEST_RATIO = 0.50                               # Percentage of records to be put into testing. 0.5 is 50%.
+SEED = 42
 
 # Features to be ignored, whether they are irrelevant dates, redundant features, or not meant to be known at prediction time.
 IGNORE = {"student_id", "academic_year", "survey_date", "family_income_bracket", "final_grade_pct", "grade_class"}
@@ -55,6 +56,7 @@ ENUMS_RANKED = {
 
 # Randomize row order, then place first 75% of rows into training data and last 25% as test data.
 def split(data):
+    random.seed(SEED)
     random.shuffle(data)
     cut = int(len(data) * (1-TEST_RATIO))
     trainData = data[:cut]
@@ -90,7 +92,7 @@ def convert(data):
                     row[f"{key}_{category}"] = int(original_value == category)
     return data
 
-# Z-Standardize all values
+# IQR standardize all values
 def normalize(data):
     medians = {}
     iqrs = {}
@@ -120,9 +122,8 @@ def loadDataset():
         else: allData = list(reader)
         allData = convert(allData)
         normData = normalize(allData)
-        trainData, testData = split(allData)
-        normTrainData, normTestData = split(normData)
-        return trainData, testData, normTrainData, normTestData
+        trainData, testData = split(normData)
+        return trainData, testData, trainData, testData
 
 def main():
     print("Loading dataset...")

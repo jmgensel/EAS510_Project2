@@ -1,4 +1,7 @@
 from helpers import gaussian
+import numpy as np
+
+BIAS = 3       # Negative values incur more predicted at-risk flags, positive values incur fewer.
 
 # Read given .csv, create classifier, then test.
 def main (testData, trainData):
@@ -15,14 +18,15 @@ def main (testData, trainData):
         # Save actual class to check later
         testDataActualClasses[rowNum] = row["at_risk_flag"]
 
-        scoreY = fractionFlag
-        scoreN = fractionNoFlag
+        scoreY = np.log(fractionFlag)
+        scoreN = np.log(fractionNoFlag)
 
         for k, v in row.items():
-            scoreY *= gaussian(v, meanY[k], sdY[k])
-            scoreN *= gaussian(v, meanN[k], sdN[k])
+            if k != "at_risk_flag" and v is not None:
+                scoreY += gaussian(v, meanY[k], sdY[k])
+                scoreN += gaussian(v, meanN[k], sdN[k])
 
-        if scoreY < scoreN:
+        if scoreY > scoreN + BIAS:
             predictions[rowNum] = 1.0
         else:
             predictions[rowNum] = 0.0
@@ -46,11 +50,14 @@ def main (testData, trainData):
             if v == 1.0: FP += 1
             else: FN += 1
     acc = numCorrect / (numCorrect + numIncorrect)
-    pre = TP / numCorrect
-    rec = TP / (TP+FN)
+    if (TP+FP>0): pre = TP / (TP+FP)
+    else: pre = 0
+    if (TP+FN>0): rec = TP / (TP+FN)
+    else: rec = 0
 
     # print(str(numCorrect) + " predictions were accurate, and " + str(numIncorrect) + " were incorrect.")
     print("Accuracy: " + str(acc) + "; Precision: " + str(pre) + "; Recall: " + str(rec))
+    print(f"TP: {TP}, TN: {TN}, FP: {FP}, FN: {FN}")
 
 # Use training data to calculate a
 def calculateClassifier(data):
@@ -109,6 +116,13 @@ def calculateClassifier(data):
 
     fractionFlag = cFlag / (cFlag + cNoFlag)
     fractionNoFlag = cNoFlag / (cFlag + cNoFlag)
+    fractionFlag = 0.5
+    fractionNoFlag = 0.5
+
+    print(f"At-risk training samples: {cFlag}")
+    print(f"Not-at-risk training samples: {cNoFlag}")
+    print(f"At-risk prior: {fractionFlag}")
+    print(f"Not-at-risk prior: {fractionNoFlag}")
 
     return (
         meanY, meanN, sdY, sdN, fractionFlag, fractionNoFlag
