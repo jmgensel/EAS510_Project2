@@ -4,6 +4,8 @@ from typing import Dict
 from gaussian import main as gaussian
 from adaboost import main as adaboost
 
+from schapire import main as schapire
+
 from itertools import islice
 import random
 import csv
@@ -147,7 +149,7 @@ def main():
             case "3":
                 print("Not yet implemented")
             case "4":
-                print("Not yet implemented")
+                schapire(testData, trainData)
             case "5" | "q" | "quit":
                 return
             case _:
