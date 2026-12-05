@@ -2,7 +2,7 @@ import math
 from dataclasses import dataclass
 from helpers import evaluatePerformance
 
-FOREST_SIZE = 50        # Number of stumps to be included in the forest.
+FOREST_SIZE = 250        # Number of stumps to be included in the forest.
 
 @dataclass
 class stump:
@@ -15,8 +15,9 @@ def main(test: list[dict], train: list[dict]):
     # Initialize
     n0 = sum(1 for row in train if row["at_risk_flag"] == 0)
     n1 = sum(1 for row in train if row["at_risk_flag"] == 1)
+
     weights = [
-        0.5 / n0 if row["at_risk_flag"] == 0 else 0.5 / n1
+        0.5 / n0 if row["at_risk_flag"] == 0 else .5 / n1
         for row in train
     ]
 
@@ -51,37 +52,78 @@ def main(test: list[dict], train: list[dict]):
     )
     print(str(forest))
 
+# AI Disclosure: I had AI rewrite this function from my very slow initial implementation.
 def buildStump(d, w):
     bestStump = None
     minError = float('inf')
 
+    # Iterate through every feature.
     for f in d[0]:
         if f == "at_risk_flag": continue
-        values = sorted(set(
-            row[f] for row in d if row[f] is not None
-        ))
 
-        if not values: continue
-        thresholds = [
-            (values[i] + values[i+1]) / 2
-            for i in range(len(values) - 1)
-        ]
+        # Sort non-missing examples by feature value.
+        sortedData = []
+        missingError = 0.0
+        total0 = 0.0
+        total1 = 0.0
 
-        thresholds = [values[0] - 1] + thresholds + [values[-1] + 1]
-        for threshold in thresholds:
-            for c in [0, 1]:
-                candidate = stump(f, threshold, c)
-                predictions = predictStump(candidate, d)
-                error = sum(
-                    w[i]
-                    for i in range(len(d))
-                    if predictions[i] != d[i]["at_risk_flag"]
-                )
+        for i, row in enumerate(d):
+            value = row[f]
+            label = row["at_risk_flag"]
+            if value is None:
+                if label == 1:
+                    missingError += w[i]
+                continue
 
-                if error < minError:
-                    minError = error
-                    bestStump = candidate
+            value = float(value)
+            sortedData.append((value, label, w[i]))
+            if label == 0: total0 += w[i]
+            else: total1 += w[i]
 
+        if not sortedData:
+            continue
+
+        sortedData.sort(key=lambda x: x[0])
+        left0 = 0.0
+        left1 = 0.0
+
+        def checkThreshold(threshold):
+            nonlocal bestStump, minError
+            right0 = total0 - left0
+            right1 = total1 - left1
+            error0 = missingError + left0 + right1
+            error1 = missingError + left1 + right0
+
+            if error0 < minError:
+                minError = error0
+                bestStump = stump(f, threshold, 0)
+            if error1 < minError:
+                minError = error1
+                bestStump = stump(f, threshold, 1)
+
+        # Evaluate the threshold before the first distinct value.
+        checkThreshold(sortedData[0][0])
+        i = 0
+        n = len(sortedData)
+
+        while i < n:
+            value = sortedData[i][0]
+            while i < n and sortedData[i][0] == value:
+                _, label, weight = sortedData[i]
+
+                if label == 0:
+                    left0 += weight
+                else:
+                    left1 += weight
+
+                i += 1
+
+            # Determine the next possible threshold.
+            if i < n:
+                threshold = sortedData[i][0]
+            else:
+                threshold = math.nextafter(value, math.inf)
+            checkThreshold(threshold)
     return bestStump, minError
 
 def predict(d, f: list[stump]):
