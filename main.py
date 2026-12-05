@@ -1,7 +1,8 @@
 # Main script. Loads data and prompts user for model choice, then trains and tests the model from another script.
 from typing import Dict
 
-from gaussian import main as bayesian
+from gaussian import main as gaussian
+from adaboost import main as adaboost
 
 from itertools import islice
 import random
@@ -123,11 +124,11 @@ def loadDataset():
         allData = convert(allData)
         normData = normalize(allData)
         trainData, testData = split(normData)
-        return trainData, testData, trainData, testData
+        return trainData, testData
 
 def main():
     print("Loading dataset...")
-    trainData, testData, nTrainData, nTestData = loadDataset()
+    trainData, testData = loadDataset()
     print("Loaded.")
     while True:
         print("Choose model to train and test: ")
@@ -140,9 +141,9 @@ def main():
 
         match i.strip().lower():
             case "1":
-                bayesian(testData, trainData)
+                gaussian(testData, trainData)
             case "2":
-                print("Not yet implemented")
+                adaboost(testData, trainData)
             case "3":
                 print("Not yet implemented")
             case "4":

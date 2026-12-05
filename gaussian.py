@@ -1,7 +1,7 @@
-from helpers import gaussian
+from helpers import gaussian, evaluatePerformance
 import numpy as np
 
-BIAS = 3       # Negative values incur more predicted at-risk flags, positive values incur fewer.
+BIAS = 2       # Negative values incur more predicted at-risk flags, positive values incur fewer.
 
 # Read given .csv, create classifier, then test.
 def main (testData, trainData):
@@ -34,32 +34,9 @@ def main (testData, trainData):
         rowNum += 1
 
     # Check if estimates were correct.
-    numCorrect = 0
-    numIncorrect = 0
-    TP = 0
-    TN = 0
-    FP = 0
-    FN = 0
-    for k, v in predictions.items():
-        if v == testDataActualClasses[k]:
-            numCorrect += 1
-            if v == 1.0: TP += 1
-            else: TN += 1
-        else:
-            numIncorrect += 1
-            if v == 1.0: FP += 1
-            else: FN += 1
-    acc = numCorrect / (numCorrect + numIncorrect)
-    if (TP+FP>0): pre = TP / (TP+FP)
-    else: pre = 0
-    if (TP+FN>0): rec = TP / (TP+FN)
-    else: rec = 0
+    evaluatePerformance(predictions, testDataActualClasses)
 
-    # print(str(numCorrect) + " predictions were accurate, and " + str(numIncorrect) + " were incorrect.")
-    print("Accuracy: " + str(acc) + "; Precision: " + str(pre) + "; Recall: " + str(rec))
-    print(f"TP: {TP}, TN: {TN}, FP: {FP}, FN: {FN}")
-
-# Use training data to calculate a
+# Use training data to calculate the classifier.
 def calculateClassifier(data):
     valsY = {key: [] for item in data for key in item}
     valsN = {key: [] for item in data for key in item}
@@ -114,15 +91,10 @@ def calculateClassifier(data):
         sd = sd / cNoneN[k] if cNoneN[k]>0 else 0
         sdN[k] = sd ** 0.5
 
-    fractionFlag = cFlag / (cFlag + cNoFlag)
-    fractionNoFlag = cNoFlag / (cFlag + cNoFlag)
+    # fractionFlag = cFlag / (cFlag + cNoFlag)
+    # fractionNoFlag = cNoFlag / (cFlag + cNoFlag)
     fractionFlag = 0.5
     fractionNoFlag = 0.5
-
-    print(f"At-risk training samples: {cFlag}")
-    print(f"Not-at-risk training samples: {cNoFlag}")
-    print(f"At-risk prior: {fractionFlag}")
-    print(f"Not-at-risk prior: {fractionNoFlag}")
 
     return (
         meanY, meanN, sdY, sdN, fractionFlag, fractionNoFlag
