@@ -3,7 +3,7 @@ from typing import Dict
 
 from gaussian import main as gaussian
 from adaboost import main as adaboost
-
+from gradient import main as gradient
 from schapire import main as schapire
 
 from itertools import islice
@@ -21,15 +21,19 @@ SEED = 42
 # Features to be ignored, whether they are irrelevant dates, redundant features, or not meant to be known at prediction time.
 IGNORE = {"student_id", "academic_year", "survey_date", "family_income_bracket", "final_grade_pct", "grade_class"}
 
+# Features I am temporarily excluding to see if certain features are unnecessary.
+# These features may remain excluded in my final submission.
+EXCLUDE = {"father_occupation", "mother_occupation"}
+
 # Definitions for non-numerical features; ranked means values are sequential (i.e. scholarship is none->partial->full)
 ENUMS_UNRANKED = {
     "gender": ["Male", "Female", "Other"],
     "school_type": ["Government", "Government-Aided", "Private-Unaided"],
     "residence_type": ["Urban", "Semi-Urban", "Rural"],
-    "father_occupation": ["Unemployed", "Skilled Labor / Trade", "Professional", "Clerical / Service",
-                          "Business / Self-Employed", "Managerial / Executive", "Unskilled Labor"],
-    "mother_occupation": ["Homemaker", "Unemployed", "Skilled Labor / Trade", "Professional", "Clerical / Service",
-                          "Business / Self-Employed", "Managerial / Executive", "Unskilled Labor"]
+    # "father_occupation": ["Unemployed", "Skilled Labor / Trade", "Professional", "Clerical / Service",
+    #                       "Business / Self-Employed", "Managerial / Executive", "Unskilled Labor"],
+    # "mother_occupation": ["Homemaker", "Unemployed", "Skilled Labor / Trade", "Professional", "Clerical / Service",
+    #                       "Business / Self-Employed", "Managerial / Executive", "Unskilled Labor"]
 }
 ENUMS_RANKED = {
     "father_education_level": {
@@ -78,7 +82,7 @@ def convert(data):
                 except ValueError: pass
 
             # Remove ignored columns
-            if key in IGNORE:
+            if (key in IGNORE) or (key in EXCLUDE):
                 del row[key]
 
             # Convert ranked enums
@@ -147,7 +151,7 @@ def main():
             case "2":
                 adaboost(testData, trainData)
             case "3":
-                print("Not yet implemented")
+                gradient(testData, trainData)
             case "4":
                 schapire(testData, trainData)
             case "5" | "q" | "quit":
