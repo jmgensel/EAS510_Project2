@@ -1,4 +1,5 @@
 import math
+import random
 
 def gaussian(value, mean, sd):
     try:
@@ -28,5 +29,23 @@ def evaluatePerformance(p, a):
     else: rec = 0
 
     # print(str(numCorrect) + " predictions were accurate, and " + str(numIncorrect) + " were incorrect.")
-    print("Accuracy: " + str(acc) + "; Precision: " + str(pre) + "; Recall: " + str(rec))
+    # print("Accuracy: " + str(acc) + "; Precision: " + str(pre) + "; Recall: " + str(rec))
+    print("Precision: " + str(pre) + "; Recall: " + str(rec))
     print(f"TP: {TP}, TN: {TN}, FP: {FP}, FN: {FN}")
+
+def oversample(data, target_ratio, seed):
+    random.seed(seed)
+    positive = [row for row in data if row["at_risk_flag"] == 1]
+    negative = [row for row in data if row["at_risk_flag"] == 0]
+    if not positive or not negative:
+        raise ValueError("Both classes must contain examples.")
+    target_positive = int(
+        len(negative) * target_ratio / (1 - target_ratio)
+    )
+    additional = random.choices(
+        positive,
+        k=max(0, target_positive - len(positive))
+    )
+    result = negative + positive + additional
+    random.shuffle(result)
+    return result

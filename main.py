@@ -5,6 +5,7 @@ from gaussian import main as gaussian
 from adaboost import main as adaboost
 from gradient import main as gradient
 from schapire import main as schapire
+from helpers import oversample
 
 from itertools import islice
 import random
@@ -23,17 +24,18 @@ IGNORE = {"student_id", "academic_year", "survey_date", "family_income_bracket",
 
 # Features I am temporarily excluding to see if certain features are unnecessary.
 # These features may remain excluded in my final submission.
-EXCLUDE = {"father_occupation", "mother_occupation"}
+EXCLUDE = {}
+    #{"father_occupation", "mother_occupation"}
 
 # Definitions for non-numerical features; ranked means values are sequential (i.e. scholarship is none->partial->full)
 ENUMS_UNRANKED = {
     "gender": ["Male", "Female", "Other"],
     "school_type": ["Government", "Government-Aided", "Private-Unaided"],
     "residence_type": ["Urban", "Semi-Urban", "Rural"],
-    # "father_occupation": ["Unemployed", "Skilled Labor / Trade", "Professional", "Clerical / Service",
-    #                       "Business / Self-Employed", "Managerial / Executive", "Unskilled Labor"],
-    # "mother_occupation": ["Homemaker", "Unemployed", "Skilled Labor / Trade", "Professional", "Clerical / Service",
-    #                       "Business / Self-Employed", "Managerial / Executive", "Unskilled Labor"]
+    "father_occupation": ["Unemployed", "Skilled Labor / Trade", "Professional", "Clerical / Service",
+                          "Business / Self-Employed", "Managerial / Executive", "Unskilled Labor"],
+    "mother_occupation": ["Homemaker", "Unemployed", "Skilled Labor / Trade", "Professional", "Clerical / Service",
+                          "Business / Self-Employed", "Managerial / Executive", "Unskilled Labor"]
 }
 ENUMS_RANKED = {
     "father_education_level": {
@@ -130,6 +132,7 @@ def loadDataset():
         allData = convert(allData)
         normData = normalize(allData)
         trainData, testData = split(normData)
+        trainData = oversample(trainData, 0.2, SEED)
         return trainData, testData
 
 def main():
