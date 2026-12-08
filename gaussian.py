@@ -5,6 +5,7 @@ BIAS = 1.5
 
 # Read given .csv, create classifier, then test.
 def main (testData, trainData):
+    print("Starting Gaussian Naive Bayes")
     # Initialization
     predictions = {}
     testDataActualClasses = {}

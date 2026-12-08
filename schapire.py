@@ -3,7 +3,7 @@ from tree import RandomForest
 from helpers import evaluatePerformance
 
 FOREST_SIZE = 30
-TREE_DEPTH = 8
+TREE_DEPTH = 10
 MIN_SAMPLES_LEAF = 5
 RANDOM_SEED = 42
 
@@ -67,6 +67,7 @@ def majority_vote(forests, data):
     return final_predictions
 
 def main(test: list[dict], train: list[dict]):
+    print("Starting Schapire Boosting.")
     rng = random.Random(RANDOM_SEED)
     actual_train = [
         int(row["at_risk_flag"]) for row in train
@@ -74,8 +75,6 @@ def main(test: list[dict], train: list[dict]):
     actual_test = [
         int(row["at_risk_flag"]) for row in test
     ]
-
-    print("Starting Schapire boosting.")
 
     # C1: Train on a random subset of the training data.
     subset_size = max(2, int(len(train) * 0.80))
@@ -93,7 +92,7 @@ def main(test: list[dict], train: list[dict]):
     )
 
     c1.fit(t1)
-    predictions1 = c1.predict(train)
+    predictions1 = c1.predict(t1)
     print("C1 trained.")
 
     # C2: Train using equal correct/incorrect groups.

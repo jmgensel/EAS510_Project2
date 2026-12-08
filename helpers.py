@@ -34,6 +34,7 @@ def evaluatePerformance(p, a):
     print("Precision: " + str(pre) + "; Recall: " + str(rec))
     print(f"TP: {TP}, TN: {TN}, FP: {FP}, FN: {FN}")
 
+# AI Disclosure: Heavy AI assistance for this function.
 def oversample(data, target_ratio, seed):
     random.seed(seed)
     positive = [row for row in data if row["at_risk_flag"] == 1]
@@ -71,3 +72,6 @@ def analyzePredictions(predictions, actual):
     print("Average:", np.mean(negative))
     print("Minimum:", np.min(negative))
     print("Maximum:", np.max(negative))
+
+def tanh(v):
+    return np.tanh(v)

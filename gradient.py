@@ -3,10 +3,11 @@ from helpers import evaluatePerformance, analyzePredictions
 from tree import get_features, sigmoid, build_regression_tree
 
 N_ESTIMATORS = 50
-LEARNING_RATE = 0.05
+LEARNING_RATE = 0.1
 TREE_DEPTH = 5
 MIN_SAMPLES_LEAF = 5
 RANDOM_SEED = 42
+THRESHOLD = 0.1
 
 class GradientBoosting:
     def __init__(
@@ -109,7 +110,7 @@ class GradientBoosting:
             for score in self.predict_scores(data)
         ]
 
-    def predict(self, data, threshold=0.5):
+    def predict(self, data, threshold=THRESHOLD):
         probabilities = self.predict_probabilities(data)
         return [
             1 if probability >= threshold else 0
@@ -139,7 +140,7 @@ def main(test: list[dict], train: list[dict]):
     ]
 
     predictions = [
-        1 if probability >= 0.5 else 0
+        1 if probability >= THRESHOLD else 0
         for probability in probabilities
     ]
 

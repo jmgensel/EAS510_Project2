@@ -5,6 +5,7 @@ from gaussian import main as gaussian
 from adaboost import main as adaboost
 from gradient import main as gradient
 from schapire import main as schapire
+from neuralnetwork import main as neuralnetwork
 from helpers import oversample, analyzePredictions
 from sklearn.model_selection import train_test_split
 
@@ -135,7 +136,7 @@ def normalize(data):
                     if iqrs[key] != 0:
                         row[key] = (row[key] - medians[key]) / iqrs[key]
                     else:
-                        row[key] = 0.0
+                        row[key] = medians[key]
 
     return data
 
@@ -163,7 +164,8 @@ def main():
         print("2. Adaboost (Stump Forest)")
         print("3. Gradient Boosting (Forest)")
         print("4. Schapire Boosting (Forest)")
-        print("5. Quit")
+        print("5. Multilayer Neural Network")
+        print("6. Quit")
         i = input("Type selection and press enter: ")
 
         match i.strip().lower():
@@ -175,7 +177,9 @@ def main():
                 gradient(testData, trainData)
             case "4":
                 schapire(testData, trainData)
-            case "5" | "q" | "quit":
+            case "5":
+                neuralnetwork(testData, trainData)
+            case "6" | "q" | "quit":
                 return
             case _:
                 print("Input not understood, choose a number 1-5")

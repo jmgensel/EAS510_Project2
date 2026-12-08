@@ -2,7 +2,7 @@ import math
 from dataclasses import dataclass
 from helpers import evaluatePerformance, analyzePredictions
 
-FOREST_SIZE = 100       # Number of stumps to be included in the forest.
+FOREST_SIZE = 115       # Number of stumps to be included in the forest.
 
 @dataclass
 class stump:
@@ -12,6 +12,7 @@ class stump:
     a: float = 0.0      # Alpha value for the stump.
 
 def main(test: list[dict], train: list[dict]):
+    print("Starting Adaboost.")
     # Initialize
     n0 = sum(1 for row in train if row["at_risk_flag"] == 0)
     n1 = sum(1 for row in train if row["at_risk_flag"] == 1)

@@ -1,9 +1,22 @@
 # Final Report
 
-## Abstract - 150–250 words. Summarize the question, data, approach, main numerical findings, conclusion, and any major qualifying limitation.
+## Abstract
+This project investigates the effectiveness of five machine learning classifiers in identifying students at risk of poor academic performance using academic and socioeconomic characteristics.
+The models evaluated are Gaussian Naive Bayes, AdaBoost, Gradient Boosting, Schapire Boosting, and a Multilayer Neural Network.
+Experiments use a synthetic dataset containing approximately 12,000 student records, of which approximately 1.6% are classified as at-risk based on a final grade below 40%.
+Data preprocessing includes categorical encoding, missing-value handling, and interquartile-range normalization.
+Oversampling and stratified splitting are also explored as potential approaches to addressing class imbalance.
 
+Model performance is evaluated primarily using precision and recall, since accuracy can be misleading when the positive class is so rare.
+AdaBoost achieved the highest recall at 32.78%, while the Multilayer Neural Network achieved 31.78%.
+However, their precision values were only 2.17% and 2.26%, respectively.
+Schapire Boosting achieved the highest precision at 8.14%, but identified only 6.54% of actual at-risk students.
+Gaussian Naive Bayes produced relatively low values for both metrics, while Gradient Boosting failed to identify any true positives.
 
-## Introduction - State the problem, motivation, scope, and precise question.
+Overall, none of the tested models achieved a satisfactory balance between precision and recall.
+The results highlight the difficulty of minority-class identification and the limitations of the dataset and configurations evaluated.
+
+## Introduction
 Student academic performance is influenced by a combination of academic, behavioral, demographic, and socioeconomic factors.
 However, the effect of these factors is often uncertain, inconsistent or otherwise difficult to substantiate directly and with explicit equations.
 Identifying students who may be at risk of poor academic outcomes can help educators recognize potential difficulties earlier and provide appropriate academic support.
@@ -18,13 +31,13 @@ This distinction is important because a model that identifies nearly every stude
 Therefore, overall accuracy is not measured throughout this project and report, instead focusing on model precision and recall.
 
 The scope of the project includes data preprocessing, feature selection, model implementation, and performance evaluation.
-Four classification approaches are considered: Gaussian Naive Bayes, AdaBoost, Gradient Boosting, and Schapire's Boosting Algorithm.
+Five classification approaches are considered: Gaussian Naive Bayes, AdaBoost, Gradient Boosting, Schapire's Boosting Algorithm, and a Multilayer Neural Network.
 This project largely implements these models from scratch rather than using pre-existing libraries,
 providing an opportunity to examine how the algorithms operate, how they handle imbalanced data, and how their predictions differ.
 
 The central research question is:
 ```
-How effectively can custom implementations of Gaussian Naive Bayes, AdaBoost, Gradient Boosting, and Schapire Boosting identify at-risk students from academic and socioeconomic characteristics?
+How effectively can Gaussian Naive Bayes, AdaBoost, Gradient Boosting, Schapire Boosting, and Neural Networks identify at-risk students from academic and socioeconomic characteristics?
 ```
 The project also investigates whether preprocessing decisions, class balancing techniques, and model configurations improve the identification of at-risk students.
 
@@ -72,8 +85,19 @@ Schapire boosting trains three ensembles of trees:
 Each ensemble holds a vote on each testing example;
 if C1 and C2 both come to the same classification with their vote, then that consensus is used for the example's final prediction;
 if they disagree, then C3's vote determines the example's prediction.
-Some implementations replace C3 with another recursive set of ensembles (training a new C1 on the disagreed-upon examples and a new C2 and C3 accordingly),
-but this project does not.
+
+### Neural Networks
+Neural networks are a type of machine learning model consisting of layers of artificial neurons.
+Each neuron receives inputs, applies weights and biases, and outputs the value via an activation function to flatten the output to a boolean for other neurons to process.
+During training, the weights and biases of each neuron are adjusted to minimize the error between the function's predictions and the actual classes of each example.
+
+This project implements a feedforward neural network with backpropagation. It has three layers (input, hidden, output).
+The input layer has one neuron for each feature that the examples hold.
+The hidden layer uses the tanh activation function to allow the network to learn complex relationships between features.
+The output layer produces a score used to classify whether the student is at-risk.
+
+Backpropagation, as used in this project, calculates how much each weight in the network contributes to prediction error so that the network can effectively adjust them over training epochs.
+The neural network also utilizes class weighting to combat the extreme class imbalance in the dataset.
 
 ### Class Imbalance
 A major challenge in student risk classification (and many other classification problems) is class imbalance.
@@ -149,9 +173,9 @@ Roughly 0.3% of students are from extreme high-income households or have extreme
 Additionally, roughly 2% of students are edge cases for having high socioeconomic status while underperforming, or vice versa.
 This introduces additional difficulty in prediction, and I suspect it has caused many issues in training.
 
-## Methodology - Justify baseline, comparison, preprocessing, splitting/validation, metrics, configurations, and leakage safeguards.
+## Methodology
 ### Overview
-Of the four models used for this project, the Gaussian Naive Bayes classifier is considered the baseline.
+Of the five models used for this project, the Gaussian Naive Bayes classifier is considered the baseline.
 While it utilizes the training data to attempt to predict at-risk status, it treats features independently, 
 so it can be considered a simple alternative to other models that is expected to fail in many areas without being too incompetent.
 
@@ -185,20 +209,84 @@ For each instance of a feature, IQRS subtracts the feature's median before divid
 This standardization metric was chosen due to the outliers that appear in the dataset.
 IQRS is particularly adept at keeping outliers intact without allowing them to distort the other values in the dataset
 (for example, by pushing every other value extremely close together).
+During normalization, missing values are set to their feature's median.
 
 During some iterations of this program, the training data would be oversampled following normalization.
 This does not occur in my final submission of this project as I found it had negligible to negative effect on precision and recall, 
-though the code still exists in comment form in main.py, and the oversample function still exists in helpers.py.
-Oversampling simply duplicated some records that had positive at-risk flags before reshuffling them into the training data.
+though the code still exists in comment form in main.py and helpers.py.
+
+Once the data was split, there was no risk of data leakage, and the only actions performed before the split are reading it and string conversion,
+which is a deterministic process for each record where the other data within the dataset has no effect on another record's conversion.
 
 ## Results
+In this section, each model's performance under the best conditions I found will be shown in graph format.
 
+All results are with the same random seed for the train/test split, 42.
 
-## Discussion - Answer the question using evidence...
+![Precision and Recall.png](Precision%20and%20Recall.png)
 
+## Discussion
+Considering the final results with the best configuration of each model, it's very clear that the classification problem was not solved by the models in this project.
+Of the models, Adaboost and the Neural Network have the highest recall but very low precision.
+Gaussian Naive Bayes has a low precision and recall, but with higher precision than Adaboost and the Neural Network.
+Schapire Boosting had a similar outcome to Naive Bayes, but more balanced between precision and recall.
+Between different configurations, Gradient Boosting either did not produce any at-risk predictions, or only one false positive with no true positives.
+
+### Precision vs Recall
+Generally, my results show a strong tradeoff between precision and recall between models.
+Models that were able to flag around a third of at-risk students did so at the cost of falsely flagging hundreds of students who were not at risk.
+On the other hand, models that had fewer false flags identified very few of the actual at-risk students.
+
+In general, these results indicate a difficulty for the models to properly distinguish between the classes, at least for this dataset.
+Even if the optimal configurations for each model were found, it seems that these models would either retain the problem of false positives or the problem of missing most actual positives.
+This is backed up by my experience tuning each of the models;
+while looking for the best configurations between both precision and recall, experiments that raised one metric would usually decrease the other to a similar degree.
+
+These results show the importance of considering multiple metrics independently of each other.
+Accuracy alone is not sufficient as most of these models have an accuracy of 95% or better.
+Precision alone is insufficient because many at-risk students could remain undetected, and relying on recall alone would flood the results with flagged students who are not actually at risk.
+
+### Gradient Boosting
+Gradient Boosting was the least successful model in this experiment. Across the configurations tested, it generally failed to predict any at-risk students.
+Other train/test splits showed marginal ability to identify at-risk students, but it would usually flag around 20 students at most with only 1 or 2 being true positives.
+The imbalanced dataset was likely to blame for the gradient boosting model's struggles, since it would make it more difficult to learn the trends of the at-risk students.
+Additionally, there are many parameters that go into gradient boosting, including forest size, tree depth, samples per leaf, learning rate, and much more.
+It's possible that with the right combination of these parameters, Gradient Boosting could perform similarly to the other models in this project, but it would be unlikely to show a substantially better result than the other models.
+
+### Class Imbalance Techniques
+One surprising issue was the complete failure of the class imbalance techniques I employed, Oversampling and Stratified Splitting.
+These techniques, on their own and in tandem, either had an insignificant effect on performance or a negative effect.
+This suggests that class imbalance alone is not the reason for the models' failures.
+
+Another possible issue is the relatively small dataset. While 12,000 students is a substantial amount and could be enough for a machine learning algorithm,
+the trends between the features may be too complex to explore within that dataset.
+Additionally, it is possible that some socioeconomic features may not have a strong trend between struggling students, or that the trend is too complex for these models to detect.
+Finally, it is also possible that the at-risk flag may be poorly defined, which I discuss in the next subsection.
+
+### At-Risk Flag
+Within the dataset, a student is flagged at-risk if their final grade is below 40%.
+I would argue that, especially for secondary school, this threshold is too low.
+Students scoring around 50% or 60% in their courses are also struggling and would likely benefit from school intervention.
+Unfortunately, I only considered this very late into the project, and it was too late to experiment with a modified dataset with a wider definition of at-risk.
+It's very possible that the models would improve with a changed definition of at-risk, or if the models were designed to predict the actual final grade rather than a flag.
+
+### Limitations and Future Improvements
+As previously and quite thoroughly discussed, the dataset contains a relatively small proportion of at-risk students,
+which makes it difficult for models to learn patterns associated with the minority class,
+particularly when some features may have only weak relationships with a student's final grade.
+
+Another limitation of this project are the limited selection of models, architectures, and hyperparameter configurations.
+Additional experimentation with learning rates, decision thresholds, tree depths, ensemble sizes, and class weights could potentially improve performance.
+
+A large potential limitation of the project is the uncertainty of how impactful any given feature is on a student's final grade.
+While certain features clearly affect a student's performance, such as study hours, attendance, and internet access, other features may have a minimal or complex effect.
+It's difficult to say what features may be negligible and which may only provide insight with specific other features, but either way the models struggled to identify the trends.
 
 ## Conclusion
-
+Overall, this project demonstrates that implementing several machine learning algorithms does not necessarily produce an effective classifier, 
+particularly when working with a highly imbalanced dataset and one that has obtuse trends within its features. 
+Although some models identified a portion of the at-risk students, 
+their low precision and recall indicate that substantial improvements are necessary before these models could be considered useful for practical student risk identification.
 
 ## References
 Source for the dataset used in this project:
@@ -219,4 +307,18 @@ Source discussing class imbalance:
 ## Contributions and AI Assistance
 This was a solo project. All work, unless partially attributed to AI, is done by me.
 
-AI contributions are noted across code with a comment beginning with "AI Disclosure: [details]". Here are the disclosures, listed:
+AI contributions are noted across code with a comment beginning with "AI Disclosure: [details]". All AI assistance was from the free model provided by ChatGPT. Here are the disclosures, listed:
+- main.py: convert()
+- - The convert function was heavily AI-assisted, mostly to save time. Convert() simply does in-place value replacement for some values while performing one-hot encoding for other values. The AI assistance was simply for organizing this functionality into a single callable function while keeping the code fairly clean.
+- helpers.py: oversample()
+- - This function was mostly written with AI with a little bit of cleanup from me to work with my existing program. Oversampling ended up being a failed experiment while I was searching for a method to improve model performance. While it is mentioned in my report, it has no effect in my actual code in its final iteration.
+- helpers.py(): analyzePredictions()
+- - This function was entirely written by AI to give me more metrics for problem solving. It did not provide me with any information that I could make use of, at least with how late it was in the project at time of inclusion.
+- adaboost.py: buildStump()
+- - My initial hand-coded implementation of Adaboost was extremely slow, so I shared it with AI who noticed an extremely inefficient method I was using to build each decision stump. With its guidance, I rewrote it.
+- tree.py
+- - Functions throughout this file were largely writen by AI, with some hand-made modifications. I did this to get a working base for my Gradient Boosting and Schapire Boosting models. As tree.py was written first, my code in gradient.py and schapire.py were influenced by it but otherwise written by me.
+- neuralnetwork.py
+- - NOT ASSISTED BY AI, but largely derivative of work done for CSE574 this semester. Included at the tail-end of the project because I really wanted to see a better outcome.
+
+Word count (excluding headers, references and disclosure): 3496
