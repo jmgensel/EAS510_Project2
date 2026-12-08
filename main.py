@@ -147,8 +147,9 @@ def loadDataset():
         if not DATA_SIZE_FULL: allData = list(islice(reader, DATA_SIZE))       # List of dictionaries
         else: allData = list(reader)
         allData = convert(allData)
-        normData = normalize(allData)
-        trainData, testData = split(normData)
+        trainData, testData = split(allData)
+        trainData = normalize(trainData)
+        testData = normalize(testData)
         # trainData = oversample(trainData, 0.2, SEED)
         return trainData, testData
 

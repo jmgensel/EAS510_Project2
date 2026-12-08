@@ -38,8 +38,6 @@ def oversample(data, target_ratio, seed):
     random.seed(seed)
     positive = [row for row in data if row["at_risk_flag"] == 1]
     negative = [row for row in data if row["at_risk_flag"] == 0]
-    if not positive or not negative:
-        raise ValueError("Both classes must contain examples.")
     target_positive = int(
         len(negative) * target_ratio / (1 - target_ratio)
     )

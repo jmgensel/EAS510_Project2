@@ -28,7 +28,7 @@ How effectively can custom implementations of Gaussian Naive Bayes, AdaBoost, Gr
 ```
 The project also investigates whether preprocessing decisions, class balancing techniques, and model configurations improve the identification of at-risk students.
 
-## Background / Related Work - Explain relevant concepts and prior approaches. Cite sources and distinguish your contribution.
+## Background / Related Work
 ### Student Risk Classification
 Student performance prediction is a classification problem in which available student characteristics are used to estimate an outcome such as academic success, failure, or at-risk status.
 This project only considers student outcomes as "at-risk" or not at-risk.
@@ -41,6 +41,7 @@ On the other hand, demographic and socioeconomic factors provide indirect contex
 The relationships between these variables may also provide insight where each individual variable did not.
 
 Machine learning classification offers a way to investigate these relationships and identify patterns that may not be captured through simple rules.
+My contribution to this problem is specifically applying several existing models to the classification problem of predicting student grades.
 
 ### Gaussian Naive Bayes
 Gaussian Naive Bayes is a probabilistic classification algorithm based on Bayes' theorem that estimates the probability of an observation belonging to a particular class given its feature values.
@@ -87,7 +88,7 @@ The project evaluates models using:
 There are some methods in data preprocessing that can help to counteract class imbalance.
 This project explores the effectiveness of two of these methods, oversampling and stratified splitting, for their use in this particular problem.
 
-## Data - Describe Sources, permissions, observations, features/targets, sample sizes, cleaning, missingness, limitations & biases.
+## Data
 The project uses the dataset "Grade prediction based on socioeconomic factors",
 which is a synthetic dataset containing student-level observations and attributes intended to support the prediction of academic risk.
 Each observation represents an individual student, and the target variable is at_risk_flag, a binary indicator identifying whether the student is considered at risk.
@@ -149,7 +150,46 @@ Additionally, roughly 2% of students are edge cases for having high socioeconomi
 This introduces additional difficulty in prediction, and I suspect it has caused many issues in training.
 
 ## Methodology - Justify baseline, comparison, preprocessing, splitting/validation, metrics, configurations, and leakage safeguards.
+### Overview
+Of the four models used for this project, the Gaussian Naive Bayes classifier is considered the baseline.
+While it utilizes the training data to attempt to predict at-risk status, it treats features independently, 
+so it can be considered a simple alternative to other models that is expected to fail in many areas without being too incompetent.
 
+The other models - Adaboost, Gradient Boosting, and Schapire Boosting - are evaluated against Naive Bayes to determine if there is meaningful improvement.
+The metrics used for comparison are Precision and Recall.
+Precision is the percentage of at-risk flags that the model predicted that were correct.
+Recall is the percentage of actual at-risk students that the model actually flagged.
+These metrics are the most useful for evaluation because they address the two main concerns an at-risk flagging system could raise.
+Recall is measured to ensure that the model is able to identify most at-risk students, which is the actual goal of the system in its hypothetical implementation.
+Precision is measured to ensure that the flags the system raises are actually useful; with a high number of false positives, flags would be nearly meaningless.
+
+### Data Processing
+After reading the data, the first step taken in preprocessing is to convert strings to numerical values that every model can use.
+A few strings were able to be processed directly into numeric data.
+The best example for this is scholarship; no scholarship was converted to 0, partial was converted to 1, and full was converted to 2.
+Similarly, parental education level followed a clear hierarchy and was able to be converted into a single integer within each row.
+However, most strings were converted via one-hot encoding, creating several new columns filled with 0 and a single 1 indicating which of the strings was actually present.
+So, for example, the gender feature was converted into three features, gender_male, gender_female and gender_other.
+A male student would have a 1 for feature gender_male and 0 for both gender_female and gender_other.
+
+Following string conversion, the data is split randomly between training and testing data.
+Splitting is done at this point to avoid data leakage during normalization as testing normalization should not be based on data from training standardization.
+The current implementation uses a seed for this split, which you can change by editing line 21 of main.py.
+
+During some iterations of this program, a stratified split was used, ensuring an equivalent ratio of at-risk students in the training and testing data.
+This had a negligible effect, so it is no longer implemented, although it still exists in comment form in main.py.
+I suspect that an uneven split was not the problem, at least with my chosen random seed, which is why it had little effect on precision and recall.
+
+Following the split, the training and testing data was normalized separately via IQR Standardization (aka Robust Scaling).
+For each instance of a feature, IQRS subtracts the feature's median before dividing it by the interquartile range of the feature.
+This standardization metric was chosen due to the outliers that appear in the dataset.
+IQRS is particularly adept at keeping outliers intact without allowing them to distort the other values in the dataset
+(for example, by pushing every other value extremely close together).
+
+During some iterations of this program, the training data would be oversampled following normalization.
+This does not occur in my final submission of this project as I found it had negligible to negative effect on precision and recall, 
+though the code still exists in comment form in main.py, and the oversample function still exists in helpers.py.
+Oversampling simply duplicated some records that had positive at-risk flags before reshuffling them into the training data.
 
 ## Results
 
