@@ -1,6 +1,6 @@
 import math
 from dataclasses import dataclass
-from helpers import evaluatePerformance
+from helpers import evaluatePerformance, analyzePredictions
 
 FOREST_SIZE = 100       # Number of stumps to be included in the forest.
 
@@ -46,11 +46,14 @@ def main(test: list[dict], train: list[dict]):
     print("Average score:", sum(scores) / len(scores))
     print("Positive predictions:", sum(1 for s in scores if s > 0))
     print("Negative predictions:", sum(1 for s in scores if s <= 0))
+    analyzePredictions(
+        {i: s for i, s in enumerate(scores)},
+        {i: a for i, a in enumerate(actualTest)}
+    )
     evaluatePerformance(
         {i:p for i,p in enumerate(predictions)},
         {i:a for i,a in enumerate(actualTest)}
     )
-    print(str(forest))
 
 # AI Disclosure: I had AI rewrite this function from my very slow initial implementation.
 def buildStump(d, w):

@@ -5,7 +5,8 @@ from gaussian import main as gaussian
 from adaboost import main as adaboost
 from gradient import main as gradient
 from schapire import main as schapire
-from helpers import oversample
+from helpers import oversample, analyzePredictions
+from sklearn.model_selection import train_test_split
 
 from itertools import islice
 import random
@@ -72,6 +73,22 @@ def split(data):
     testData = data[cut:]
     return trainData, testData
 
+# Stratified split
+# def split(data):
+#     positive = [r for r in data if r["at_risk_flag"] == 1]
+#     negative = [r for r in data if r["at_risk_flag"] == 0]
+#     train_pos, test_pos = train_test_split(
+#         positive, test_size=TEST_RATIO, random_state=SEED
+#     )
+#     train_neg, test_neg = train_test_split(
+#         negative, test_size=TEST_RATIO, random_state=SEED
+#     )
+#     trainData = train_pos + train_neg
+#     testData = test_pos + test_neg
+#     random.Random(SEED).shuffle(trainData)
+#     random.Random(SEED).shuffle(testData)
+#     return trainData, testData
+
 # Process non-numerical data to be represented numerically, whether it be boolean (unranked) or integer (ranked)
 # AI DISCLOSURE: This function was heavily AI-assisted
 def convert(data):
@@ -132,7 +149,7 @@ def loadDataset():
         allData = convert(allData)
         normData = normalize(allData)
         trainData, testData = split(normData)
-        trainData = oversample(trainData, 0.2, SEED)
+        # trainData = oversample(trainData, 0.2, SEED)
         return trainData, testData
 
 def main():

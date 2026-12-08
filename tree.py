@@ -102,7 +102,9 @@ class DecisionTree:
             return 2.0 * p * (1.0 - p)
 
         mean = sum(y[i] for i in indices) / n
-        return sum((y[i] - mean) ** 2 for i in indices)
+        return sum(
+            (y[i] - mean) ** 2 for i in indices
+        ) / n
 
     def featureCount(self):
         total = len(self.features)

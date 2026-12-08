@@ -1,5 +1,5 @@
 import math
-from helpers import evaluatePerformance
+from helpers import evaluatePerformance, analyzePredictions
 from tree import get_features, sigmoid, build_regression_tree
 
 N_ESTIMATORS = 50
@@ -132,6 +132,48 @@ def main(test: list[dict], train: list[dict]):
         int(row["at_risk_flag"]) for row in test
     ]
     predictions = model.predict(test)
+
+    scores = model.predict_scores(test)
+    probabilities = [
+        sigmoid(score) for score in scores
+    ]
+
+    predictions = [
+        1 if probability >= 0.5 else 0
+        for probability in probabilities
+    ]
+
+    print("\n--- Raw score statistics ---")
+    print("Minimum:", min(scores))
+    print("Maximum:", max(scores))
+    print("Average:", sum(scores) / len(scores))
+
+    print("\n--- Probability statistics ---")
+    print("Minimum:", min(probabilities))
+    print("Maximum:", max(probabilities))
+    print("Average:", sum(probabilities) / len(probabilities))
+
+    print(
+        "Positive predictions:",
+        sum(1 for p in predictions if p == 1)
+    )
+    print(
+        "Negative predictions:",
+        sum(1 for p in predictions if p == 0)
+    )
+
+    score_dict = {
+        i: score for i, score in enumerate(scores)
+    }
+    actual_dict = {
+        i: actual for i, actual in enumerate(actual_test)
+    }
+    prediction_dict = {
+        i: prediction for i, prediction in enumerate(predictions)
+    }
+
+    analyzePredictions(score_dict, actual_dict)
+
     evaluatePerformance(
         {i: p for i, p in enumerate(predictions)},
         {i: a for i, a in enumerate(actual_test)}

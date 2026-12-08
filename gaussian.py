@@ -1,7 +1,7 @@
 from helpers import gaussian, evaluatePerformance
 import numpy as np
 
-BIAS = 2       # Negative values incur more predicted at-risk flags, positive values incur fewer.
+BIAS = 1.5
 
 # Read given .csv, create classifier, then test.
 def main (testData, trainData):
