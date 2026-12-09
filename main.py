@@ -1,13 +1,10 @@
 # Main script. Loads data and prompts user for model choice, then trains and tests the model from another script.
-from typing import Dict
 
 from gaussian import main as gaussian
 from adaboost import main as adaboost
 from gradient import main as gradient
 from schapire import main as schapire
 from neuralnetwork import main as neuralnetwork
-from helpers import oversample, analyzePredictions
-from sklearn.model_selection import train_test_split
 
 from itertools import islice
 import random
@@ -19,15 +16,10 @@ DATA_FILE = "student_grade_ses_dataset.csv"     # Filepath to csv of raw data
 DATA_SIZE = 1000                                # Total number of records to use, split between training and testing.
 DATA_SIZE_FULL = True                           # Boolean; if true, above value is ignored and full dataset is used.
 TEST_RATIO = 0.50                               # Percentage of records to be put into testing. 0.5 is 50%.
-SEED = 42
+SEED = 99
 
 # Features to be ignored, whether they are irrelevant dates, redundant features, or not meant to be known at prediction time.
 IGNORE = {"student_id", "academic_year", "survey_date", "family_income_bracket", "final_grade_pct", "grade_class"}
-
-# Features I am temporarily excluding to see if certain features are unnecessary.
-# These features may remain excluded in my final submission.
-EXCLUDE = {}
-    #{"father_occupation", "mother_occupation"}
 
 # Definitions for non-numerical features; ranked means values are sequential (i.e. scholarship is none->partial->full)
 ENUMS_UNRANKED = {
@@ -102,7 +94,7 @@ def convert(data):
                 except ValueError: pass
 
             # Remove ignored columns
-            if (key in IGNORE) or (key in EXCLUDE):
+            if key in IGNORE:
                 del row[key]
 
             # Convert ranked enums

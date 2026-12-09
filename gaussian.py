@@ -92,8 +92,6 @@ def calculateClassifier(data):
         sd = sd / cNoneN[k] if cNoneN[k]>0 else 0
         sdN[k] = sd ** 0.5
 
-    # fractionFlag = cFlag / (cFlag + cNoFlag)
-    # fractionNoFlag = cNoFlag / (cFlag + cNoFlag)
     fractionFlag = 0.5
     fractionNoFlag = 0.5
 

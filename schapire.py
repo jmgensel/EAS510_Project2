@@ -135,10 +135,6 @@ def main(test: list[dict], train: list[dict]):
     print("C3 trained.")
     print("T3 size:", len(t3))
 
-    # --------------------------------------------------
-    # Final prediction: majority vote of C1, C2, and C3.
-    # --------------------------------------------------
-
     forests = [c1, c2, c3]
     predictions = majority_vote(forests, test)
     evaluatePerformance(

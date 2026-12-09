@@ -1,6 +1,6 @@
 import math
 from dataclasses import dataclass
-from helpers import evaluatePerformance, analyzePredictions
+from helpers import evaluatePerformance
 
 FOREST_SIZE = 115       # Number of stumps to be included in the forest.
 
@@ -37,20 +37,11 @@ def main(test: list[dict], train: list[dict]):
         weights = reweight(weights, stumpPredictions, actual, s.a)
         forest.append(s)
         if e==0: break
-        print("Trained stump ", i+1, "/", FOREST_SIZE)
+        if (i+1)%25 == 0:
+            print("Trained stump ", i+1, "/", FOREST_SIZE)
 
     # Predict and evaluate
     predictions = predict(test, forest)
-    scores = predictScores(test, forest)
-    print("Minimum score:", min(scores))
-    print("Maximum score:", max(scores))
-    print("Average score:", sum(scores) / len(scores))
-    print("Positive predictions:", sum(1 for s in scores if s > 0))
-    print("Negative predictions:", sum(1 for s in scores if s <= 0))
-    analyzePredictions(
-        {i: s for i, s in enumerate(scores)},
-        {i: a for i, a in enumerate(actualTest)}
-    )
     evaluatePerformance(
         {i:p for i,p in enumerate(predictions)},
         {i:a for i,a in enumerate(actualTest)}

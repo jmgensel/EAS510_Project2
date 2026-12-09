@@ -1,10 +1,8 @@
 # AI DISCLOSURE: Some code here may be AI-assisted. This is reworked code from another class.
 
 from cmath import isfinite
-from adaboost import predict
-from helpers import tanh as tanh, evaluatePerformance
+from helpers import evaluatePerformance
 import numpy as np
-import matplotlib.pyplot as plt
 
 # Hyperparameters
 HIDDEN_NEURONS  = 16            # Number of hidden neurons

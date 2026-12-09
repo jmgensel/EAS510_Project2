@@ -189,9 +189,9 @@ Precision is measured to ensure that the flags the system raises are actually us
 
 ### Data Processing
 After reading the data, the first step taken in preprocessing is to convert strings to numerical values that every model can use.
+Firstly, though, excluded features listed in the Data section of this report were removed from the data to prevent leakage.
 A few strings were able to be processed directly into numeric data.
 The best example for this is scholarship; no scholarship was converted to 0, partial was converted to 1, and full was converted to 2.
-Similarly, parental education level followed a clear hierarchy and was able to be converted into a single integer within each row.
 However, most strings were converted via one-hot encoding, creating several new columns filled with 0 and a single 1 indicating which of the strings was actually present.
 So, for example, the gender feature was converted into three features, gender_male, gender_female and gender_other.
 A male student would have a 1 for feature gender_male and 0 for both gender_female and gender_other.
@@ -221,16 +221,20 @@ which is a deterministic process for each record where the other data within the
 ## Results
 In this section, each model's performance under the best conditions I found will be shown in graph format.
 
-All results are with the same random seed for the train/test split, 42.
+All results are with the same random seed for the train/test split, 99. While I was tweaking hyperparameters, I used split seed 42. 
+Different seeds were used so that the model was not overtuned to a specific split.
 
-![Precision and Recall.png](Precision%20and%20Recall.png)
+![Precision and Recall.png](figures/Precision%20and%20Recall.png)
+
+Below are the confusion matrices for this split.
+
+![Confusion Matrices.png](figures/Confusion%20Matrices.png)
 
 ## Discussion
 Considering the final results with the best configuration of each model, it's very clear that the classification problem was not solved by the models in this project.
 Of the models, Adaboost and the Neural Network have the highest recall but very low precision.
 Gaussian Naive Bayes has a low precision and recall, but with higher precision than Adaboost and the Neural Network.
-Schapire Boosting had a similar outcome to Naive Bayes, but more balanced between precision and recall.
-Between different configurations, Gradient Boosting either did not produce any at-risk predictions, or only one false positive with no true positives.
+Schapire Boosting had a very low precision and recall, while Gradient Boosting had a surprisingly high precision with very low recall.
 
 ### Precision vs Recall
 Generally, my results show a strong tradeoff between precision and recall between models.
@@ -247,16 +251,14 @@ Accuracy alone is not sufficient as most of these models have an accuracy of 95%
 Precision alone is insufficient because many at-risk students could remain undetected, and relying on recall alone would flood the results with flagged students who are not actually at risk.
 
 ### Gradient Boosting
-Gradient Boosting was the least successful model in this experiment. Across the configurations tested, it generally failed to predict any at-risk students.
-Other train/test splits showed marginal ability to identify at-risk students, but it would usually flag around 20 students at most with only 1 or 2 being true positives.
-The imbalanced dataset was likely to blame for the gradient boosting model's struggles, since it would make it more difficult to learn the trends of the at-risk students.
-Additionally, there are many parameters that go into gradient boosting, including forest size, tree depth, samples per leaf, learning rate, and much more.
-It's possible that with the right combination of these parameters, Gradient Boosting could perform similarly to the other models in this project, but it would be unlikely to show a substantially better result than the other models.
+The high precision of Gradient Boosting for split seed 99 is almost certainly a fluke.
+Under seed 42, it produced only a single false positive with no true positives, and performed similarly under other splits.
+I wouldn't necessarily write off the model as a whole for this classification problem, but it is no more promising than the other models explored.
 
 ### Class Imbalance Techniques
 One surprising issue was the complete failure of the class imbalance techniques I employed, Oversampling and Stratified Splitting.
 These techniques, on their own and in tandem, either had an insignificant effect on performance or a negative effect.
-This suggests that class imbalance alone is not the reason for the models' failures.
+This suggests that class imbalance alone may not be the reason for the models' failures.
 
 Another possible issue is the relatively small dataset. While 12,000 students is a substantial amount and could be enough for a machine learning algorithm,
 the trends between the features may be too complex to explore within that dataset.
@@ -321,4 +323,4 @@ AI contributions are noted across code with a comment beginning with "AI Disclos
 - neuralnetwork.py
 - - NOT ASSISTED BY AI, but largely derivative of work done for CSE574 this semester. Included at the tail-end of the project because I really wanted to see a better outcome.
 
-Word count (excluding headers, references and disclosure): 3496
+Word count (excluding headers, references and disclosure): 3519
