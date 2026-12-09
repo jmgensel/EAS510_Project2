@@ -323,4 +323,4 @@ AI contributions are noted across code with a comment beginning with "AI Disclos
 - neuralnetwork.py
 - - NOT ASSISTED BY AI, but largely derivative of work done for CSE574 this semester. Included at the tail-end of the project because I really wanted to see a better outcome.
 
-Word count (excluding headers, references and disclosure): 3519
+Word count (excluding headers, figures, references and disclosure): 3434
