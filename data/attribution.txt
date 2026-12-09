@@ -1,0 +1,7 @@
+Dataset sourced from:
+
+https://www.kaggle.com/datasets/chaitanyajamble/grade-prediction-based-on-socioeconomic-factors
+
+Under CC Attribution 4.0, this data is free to share with appropriate credit and no additional restrictions.
+The dataset is therefore free to redistribute from this repository so long as you add attribution from the link above.
+No changes were made to the dataset.

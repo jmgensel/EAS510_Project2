@@ -1,6 +1,6 @@
 import random
-from tree import RandomForest
-from helpers import evaluatePerformance
+from src.tree import RandomForest
+from src.helpers import evaluatePerformance
 
 FOREST_SIZE = 30
 TREE_DEPTH = 10

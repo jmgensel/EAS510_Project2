@@ -1,6 +1,6 @@
 import math
 from dataclasses import dataclass
-from helpers import evaluatePerformance
+from src.helpers import evaluatePerformance
 
 FOREST_SIZE = 115       # Number of stumps to be included in the forest.
 

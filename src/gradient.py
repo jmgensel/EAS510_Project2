@@ -1,6 +1,6 @@
 import math
-from helpers import evaluatePerformance
-from tree import get_features, sigmoid, build_regression_tree
+from src.helpers import evaluatePerformance
+from src.tree import get_features, sigmoid, build_regression_tree
 
 N_ESTIMATORS = 50
 LEARNING_RATE = 0.1

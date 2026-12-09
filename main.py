@@ -1,22 +1,17 @@
 # Main script. Loads data and prompts user for model choice, then trains and tests the model from another script.
 
-from gaussian import main as gaussian
-from adaboost import main as adaboost
-from gradient import main as gradient
-from schapire import main as schapire
-from neuralnetwork import main as neuralnetwork
+from src.gaussian import main as gaussian
+from src.adaboost import main as adaboost
+from src.gradient import main as gradient
+from src.schapire import main as schapire
+from src.neuralnetwork import main as neuralnetwork
 
 from itertools import islice
 import random
 import csv
 import numpy as np
 
-# Hyperparameters
-DATA_FILE = "student_grade_ses_dataset.csv"     # Filepath to csv of raw data
-DATA_SIZE = 1000                                # Total number of records to use, split between training and testing.
-DATA_SIZE_FULL = True                           # Boolean; if true, above value is ignored and full dataset is used.
-TEST_RATIO = 0.50                               # Percentage of records to be put into testing. 0.5 is 50%.
-SEED = 99
+import config
 
 # Features to be ignored, whether they are irrelevant dates, redundant features, or not meant to be known at prediction time.
 IGNORE = {"student_id", "academic_year", "survey_date", "family_income_bracket", "final_grade_pct", "grade_class"}
@@ -59,9 +54,9 @@ ENUMS_RANKED = {
 
 # Randomize row order, then place first 75% of rows into training data and last 25% as test data.
 def split(data):
-    random.seed(SEED)
+    random.seed(config.SEED)
     random.shuffle(data)
-    cut = int(len(data) * (1-TEST_RATIO))
+    cut = int(len(data) * (1-config.TEST_RATIO))
     trainData = data[:cut]
     testData = data[cut:]
     return trainData, testData
@@ -135,9 +130,9 @@ def normalize(data):
 # Loads data, processes and normalizes it, then splits into train/test.
 # The same train/test split is used across all models during one run of main.py for better comparison.
 def loadDataset():
-    with open(DATA_FILE, newline="") as f:
+    with open(config.DATA_FILE, newline="") as f:
         reader = csv.DictReader(f)
-        if not DATA_SIZE_FULL: allData = list(islice(reader, DATA_SIZE))       # List of dictionaries
+        if not config.DATA_SIZE_FULL: allData = list(islice(reader, config.DATA_SIZE))       # List of dictionaries
         else: allData = list(reader)
         allData = convert(allData)
         trainData, testData = split(allData)

@@ -1,4 +1,4 @@
-from helpers import gaussian, evaluatePerformance
+from src.helpers import gaussian, evaluatePerformance
 import numpy as np
 
 BIAS = 1.5

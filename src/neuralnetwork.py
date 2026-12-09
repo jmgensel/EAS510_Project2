@@ -1,7 +1,7 @@
 # AI DISCLOSURE: Some code here may be AI-assisted. This is reworked code from another class.
 
 from cmath import isfinite
-from helpers import evaluatePerformance
+from src.helpers import evaluatePerformance
 import numpy as np
 
 # Hyperparameters

@@ -233,7 +233,7 @@ Below are the confusion matrices for this split.
 ## Discussion
 Considering the final results with the best configuration of each model, it's very clear that the classification problem was not solved by the models in this project.
 Of the models, Adaboost and the Neural Network have the highest recall but very low precision.
-Gaussian Naive Bayes has a low precision and recall, but with higher precision than Adaboost and the Neural Network.
+Gaussian Naive Bayes has a relatively low precision and recall, but with higher precision than Adaboost and the Neural Network.
 Schapire Boosting had a very low precision and recall, while Gradient Boosting had a surprisingly high precision with very low recall.
 
 ### Precision vs Recall
@@ -252,7 +252,7 @@ Precision alone is insufficient because many at-risk students could remain undet
 
 ### Gradient Boosting
 The high precision of Gradient Boosting for split seed 99 is almost certainly a fluke.
-Under seed 42, it produced only a single false positive with no true positives, and performed similarly under other splits.
+Under seed 42, it produced only three false positives with no true positives, and performed similarly under other splits.
 I wouldn't necessarily write off the model as a whole for this classification problem, but it is no more promising than the other models explored.
 
 ### Class Imbalance Techniques
@@ -323,4 +323,4 @@ AI contributions are noted across code with a comment beginning with "AI Disclos
 - neuralnetwork.py
 - - NOT ASSISTED BY AI, but largely derivative of work done for CSE574 this semester. Included at the tail-end of the project because I really wanted to see a better outcome.
 
-Word count (excluding headers, figures, references and disclosure): 3434
+Word count (excluding headers, figures, references and disclosure): 3438
