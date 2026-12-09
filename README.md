@@ -7,6 +7,7 @@ Included models are:
 - Adaboost for Decision Stump Forest
 - Gradient Boosting for Decision Tree Forest
 - Schapire's Original Boosting Algorithm for Decision Tree Forest
+- Multilayer Feedforward Neural Network with Backpropagation 
 
 Each model has modifiable hyperparameters towards the top of its .py file if you wish to experiment with them.
 
