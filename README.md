@@ -11,7 +11,7 @@ Included models are:
 Each model has modifiable hyperparameters towards the top of its .py file if you wish to experiment with them.
 
 ## Instructions
-- Download the dataset from the Kaggle link above and place it in the main directory (same level as this README and main.py).
+- Download the dataset from the Kaggle link above, extract the single csv file and place it in the main directory (same level as this README and main.py). Do NOT rename the csv file.
 - In the project directory, run the command: ``` pip install -r requirements.txt```.
 - After all requirements are installed, run the command ```python main.py``` or run the python script ```main.py``` in any way you wish that allows terminal input/output.
 - Type a number 1-4 corresponding to the model you wish to run. A message should print fairly quickly to confirm that the model build phase has begun.

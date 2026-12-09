@@ -37,7 +37,7 @@ def main(test: list[dict], train: list[dict]):
         weights = reweight(weights, stumpPredictions, actual, s.a)
         forest.append(s)
         if e==0: break
-        if (i+1)%25 == 0:
+        if (i+1)%25 == 0 or i+1 == FOREST_SIZE:
             print("Trained stump ", i+1, "/", FOREST_SIZE)
 
     # Predict and evaluate

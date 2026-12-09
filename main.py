@@ -175,5 +175,6 @@ def main():
                 return
             case _:
                 print("Input not understood, choose a number 1-5")
+        print()
 
 main()
